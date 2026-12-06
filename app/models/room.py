@@ -1,5 +1,4 @@
-
-from sqlalchemy import Boolean, Integer, String
+from sqlalchemy import Boolean, CheckConstraint, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.base import Base
@@ -8,10 +7,16 @@ from app.database.base import Base
 class Room(Base):
     __tablename__ = "rooms"
 
+    __table_args__ = (
+        CheckConstraint(
+            "capacity > 0",
+            name="check_room_capacity_positive",
+        ),
+    )
+
     id: Mapped[int] = mapped_column(
         Integer,
         primary_key=True,
-        
     )
 
     name: Mapped[str] = mapped_column(

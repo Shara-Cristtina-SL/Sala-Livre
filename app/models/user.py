@@ -11,7 +11,6 @@ class User(Base):
     id: Mapped[int] = mapped_column(
         Integer,
         primary_key=True,
-        
     )
 
     name: Mapped[str] = mapped_column(
@@ -22,8 +21,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(
         String(255),
         unique=True,
-        nullable=False,
-        
+        nullable=False,  
     )
 
     password_hash: Mapped[str] = mapped_column(

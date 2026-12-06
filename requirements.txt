@@ -4,3 +4,4 @@ psycopg[binary]
 alembic
 pydantic-settings
 pytest
+email-validator
