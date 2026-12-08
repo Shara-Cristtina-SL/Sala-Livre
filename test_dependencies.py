@@ -8,7 +8,7 @@ from fastapi import HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
 
 from app.api.dependencies import get_current_user
-
+from app.api.dependencies import get_current_admin
 
 def make_credentials(token: str = "valid-token"):
     return HTTPAuthorizationCredentials(
@@ -151,3 +151,34 @@ def test_get_current_user_returns_active_user(monkeypatch):
     assert result is active_user
     repository_mock.assert_called_once()
     assert repository_mock.call_args.args[1] == 1
+
+def test_get_current_admin_returns_admin_user():
+    admin = SimpleNamespace(
+        id=1,
+        name="Administrador",
+        email="admin@example.com",
+        role="admin",
+        is_active=True,
+    )
+
+    result = get_current_admin(current_user=admin)
+
+    assert result is admin
+
+
+def test_get_current_admin_rejects_regular_user():
+    user = SimpleNamespace(
+        id=2,
+        name="Usuário",
+        email="user@example.com",
+        role="user",
+        is_active=True,
+    )
+
+    with pytest.raises(HTTPException) as exc_info:
+        get_current_admin(current_user=user)
+
+    assert exc_info.value.status_code == 403
+    assert exc_info.value.detail == (
+        "Acesso permitido apenas para administradores."
+    )

@@ -52,3 +52,15 @@ def get_current_user(
         raise unauthorized("Usuário não encontrado ou inativo.")
 
     return user
+
+
+def get_current_admin(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    if current_user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Acesso permitido apenas para administradores.",
+        )
+
+    return current_user
