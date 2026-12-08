@@ -1,9 +1,17 @@
 from fastapi import FastAPI
+from app.api.routes import users
+
 
 app = FastAPI(
     title="Sala Livre API",
     description="API para gerenciamento de reservas de salas de reunião.",
     version="1.0.0",
+)
+
+
+app.include_router(
+    users.router,
+    prefix="/api/v1",
 )
 
 
