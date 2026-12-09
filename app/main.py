@@ -1,6 +1,5 @@
 from fastapi import FastAPI
-
-from app.api.routes import auth, users
+from app.api.routes import auth, users, rooms
 
 
 app = FastAPI(
@@ -20,6 +19,10 @@ app.include_router(
     prefix="/api/v1",
 )
 
+app.include_router(
+    rooms.router,
+    prefix="/api/v1",
+    )
 
 @app.get("/")
 def root():
