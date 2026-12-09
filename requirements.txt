@@ -5,3 +5,6 @@ alembic
 pydantic-settings
 pytest
 email-validator
+pwdlib[argon2]
+PyJWT
+httpx

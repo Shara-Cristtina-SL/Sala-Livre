@@ -35,7 +35,7 @@ class RoomUpdate(BaseModel):
 
 
 class RoomStatusUpdate(BaseModel):
-    is_active: bool
+    is_active: bool = Field(strict=True)
 
 
 class RoomResponse(BaseModel):
