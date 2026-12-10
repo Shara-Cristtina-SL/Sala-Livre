@@ -1,6 +1,6 @@
 from fastapi import FastAPI
-from app.api.routes import auth, users, rooms
 
+from app.api.routes import auth, users, rooms, reservations
 
 app = FastAPI(
     title="Sala Livre API",
@@ -23,6 +23,11 @@ app.include_router(
     rooms.router,
     prefix="/api/v1",
     )
+
+app.include_router(
+    reservations.router,
+    prefix="/api/v1",
+)
 
 @app.get("/")
 def root():

@@ -1,5 +1,5 @@
 
-from datetime import datetime
+from datetime import date, datetime, time
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -32,3 +32,14 @@ class ReservationResponse(BaseModel):
     status: str
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class AvailableInterval(BaseModel):
+    start_time: time
+    end_time: time
+
+
+class ReservationAvailabilityResponse(BaseModel):
+    room_id: int
+    date: date
+    available_intervals: list[AvailableInterval]
