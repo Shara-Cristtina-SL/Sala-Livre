@@ -1,3 +1,4 @@
+
 from datetime import date, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -6,6 +7,8 @@ from sqlalchemy.orm import Session
 from app.api.dependencies import get_current_user, get_current_admin
 from app.database.connection import get_db
 from app.models.user import User
+
+from app.schemas.common import ErrorResponse
 from app.schemas.reservation import (
     ReservationCreate,
     ReservationResponse,
@@ -39,6 +42,22 @@ router = APIRouter(
     "",
     response_model=ReservationResponse,
     status_code=status.HTTP_201_CREATED,
+    responses={
+        401: {
+            "model": ErrorResponse,
+            "description": "Autenticação necessária.",
+        },
+        404: {
+            "model": ErrorResponse,
+            "description": "Sala não encontrada.",
+        },
+        409: {
+            "model": ErrorResponse,
+            "description": (
+                "Sala inativa, conflito de horário ou limite de reservas atingido."
+            ),
+        },
+    },
 )
 def create_reservation(
     reservation_data: ReservationCreate,
@@ -81,6 +100,12 @@ def create_reservation(
 @router.get(
     "/me",
     response_model=list[ReservationResponse],
+    responses={
+        401: {
+            "model": ErrorResponse,
+            "description": "Autenticação necessária.",
+        },
+    },
 )
 def get_my_reservations(
     skip: int = Query(default=0, ge=0),
@@ -99,6 +124,16 @@ def get_my_reservations(
 @router.get(
     "",
     response_model=list[ReservationResponse],
+    responses={
+        401: {
+            "model": ErrorResponse,
+            "description": "Autenticação necessária.",
+        },
+        403: {
+            "model": ErrorResponse,
+            "description": "Acesso permitido apenas para administradores.",
+        },
+    },
 )
 def get_all_reservations(
     room_id: int | None = Query(default=None, gt=0),
@@ -125,6 +160,16 @@ def get_all_reservations(
 @router.get(
     "/availability",
     response_model=ReservationAvailabilityResponse,
+    responses={
+        401: {
+            "model": ErrorResponse,
+            "description": "Autenticação necessária.",
+        },
+        404: {
+            "model": ErrorResponse,
+            "description": "Sala não encontrada.",
+        },
+    },
 )
 def get_room_availability(
     room_id: int = Query(..., gt=0),
@@ -148,6 +193,24 @@ def get_room_availability(
 @router.patch(
     "/{reservation_id}/cancel",
     response_model=ReservationResponse,
+    responses={
+        401: {
+            "model": ErrorResponse,
+            "description": "Autenticação necessária.",
+        },
+        403: {
+            "model": ErrorResponse,
+            "description": "Sem permissão para cancelar esta reserva.",
+        },
+        404: {
+            "model": ErrorResponse,
+            "description": "Reserva não encontrada.",
+        },
+        409: {
+            "model": ErrorResponse,
+            "description": "Cancelamento não permitido.",
+        },
+    },
 )
 def cancel_reservation(
     reservation_id: int,

@@ -1,3 +1,4 @@
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
@@ -5,6 +6,7 @@ from app.api.dependencies import get_current_user, get_current_admin
 from app.database.connection import get_db
 from app.models.user import User
 
+from app.schemas.common import ErrorResponse
 from app.schemas.room import RoomCreate, RoomUpdate, RoomResponse, RoomStatusUpdate
 
 from app.services.room_service import (
@@ -14,6 +16,7 @@ from app.services.room_service import (
     update_room_status as update_room_status_service,
     RoomNotFoundError,
 )
+
 
 router = APIRouter(
     prefix="/rooms",
@@ -25,6 +28,16 @@ router = APIRouter(
     "",
     response_model=RoomResponse,
     status_code=status.HTTP_201_CREATED,
+    responses={
+        401: {
+            "model": ErrorResponse,
+            "description": "Autenticação necessária.",
+        },
+        403: {
+            "model": ErrorResponse,
+            "description": "Acesso permitido apenas para administradores.",
+        },
+    },
 )
 def create_room(
     room_data: RoomCreate,
@@ -33,9 +46,16 @@ def create_room(
 ):
     return create_room_service(db, room_data)
 
+
 @router.get(
     "",
     response_model=list[RoomResponse],
+    responses={
+        401: {
+            "model": ErrorResponse,
+            "description": "Autenticação necessária.",
+        },
+    },
 )
 def list_rooms(
     skip: int = Query(default=0, ge=0),
@@ -56,6 +76,20 @@ def list_rooms(
 @router.put(
     "/{room_id}",
     response_model=RoomResponse,
+    responses={
+        401: {
+            "model": ErrorResponse,
+            "description": "Autenticação necessária.",
+        },
+        403: {
+            "model": ErrorResponse,
+            "description": "Acesso permitido apenas para administradores.",
+        },
+        404: {
+            "model": ErrorResponse,
+            "description": "Sala não encontrada.",
+        },
+    },
 )
 def update_room_route(
     room_id: int,
@@ -75,6 +109,20 @@ def update_room_route(
 @router.patch(
     "/{room_id}/status",
     response_model=RoomResponse,
+    responses={
+        401: {
+            "model": ErrorResponse,
+            "description": "Autenticação necessária.",
+        },
+        403: {
+            "model": ErrorResponse,
+            "description": "Acesso permitido apenas para administradores.",
+        },
+        404: {
+            "model": ErrorResponse,
+            "description": "Sala não encontrada.",
+        },
+    },
 )
 def update_room_status_route(
     room_id: int,

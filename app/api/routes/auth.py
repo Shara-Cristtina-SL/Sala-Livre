@@ -3,7 +3,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.database.connection import get_db
-from app.schemas.user import UserCreate, UserLogin, UserResponse
+from app.schemas.common import ErrorResponse
+from app.schemas.user import UserCreate, UserLogin, UserResponse, TokenResponse
 from app.services.auth_service import (
     EmailAlreadyRegisteredError,
     InvalidCredentialsError,
@@ -22,6 +23,12 @@ router = APIRouter(
     "/register",
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
+    responses={
+        409: {
+            "model": ErrorResponse,
+            "description": "E-mail já cadastrado.",
+        },
+    },
 )
 def register(
     user_data: UserCreate,
@@ -36,7 +43,16 @@ def register(
         )
 
 
-@router.post("/login")
+@router.post(
+    "/login",
+    response_model=TokenResponse,
+    responses={
+        401: {
+            "model": ErrorResponse,
+            "description": "Credenciais inválidas.",
+        },
+    },
+)
 def login(
     credentials: UserLogin,
     db: Session = Depends(get_db),
