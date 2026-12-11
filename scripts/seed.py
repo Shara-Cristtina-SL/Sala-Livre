@@ -3,6 +3,8 @@ from datetime import datetime, time, timedelta, timezone
 from getpass import getpass
 from zoneinfo import ZoneInfo
 
+from app.core.config import settings
+
 from sqlalchemy import or_, select, text
 
 from app.core.security import hash_password
@@ -10,6 +12,7 @@ from app.database.connection import SessionLocal
 from app.models.reservation import Reservation
 from app.models.room import Room
 from app.models.user import User
+
 
 
 TIMEZONE = ZoneInfo("America/Sao_Paulo")
@@ -194,7 +197,6 @@ def create_demo_reservations(db, users, rooms):
             tzinfo=TIMEZONE,
         )
         local_end = local_start + timedelta(hours=1)
-
         start_utc = local_start.astimezone(timezone.utc)
         end_utc = local_end.astimezone(timezone.utc)
 
@@ -203,6 +205,7 @@ def create_demo_reservations(db, users, rooms):
             and reservation.room_id == room.id
             and reservation.start_time == start_utc
             and reservation.end_time == end_utc
+            and reservation.status == "active"
             for reservation in existing_reservations + pending_reservations
         )
 
@@ -251,6 +254,11 @@ def create_demo_reservations(db, users, rooms):
 
 
 def main():
+    if settings.app_env != "development":
+        raise RuntimeError(
+            "O seed só pode ser executado em ambiente de desenvolvimento."
+        )
+
     db = SessionLocal()
 
     try:

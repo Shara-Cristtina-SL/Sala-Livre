@@ -244,6 +244,7 @@ O arquivo `.env` está no `.gitignore`; não versione credenciais reais.
 | `POSTGRES_PASSWORD` | Senha desse usuário no Compose. |
 | `POSTGRES_DB` | Banco inicial criado pela imagem; o exemplo usa `sala_livre_db`. |
 | `DATABASE_URL` | URL SQLAlchemy/psycopg usada pela API e pelo Alembic. No Compose, o host é `db`; para execução local fora do Compose, use o host e a porta publicados, por exemplo `localhost:5433`. |
+| `APP_ENV` | Ambiente de execução: `development`, `test` ou `production`. Padrão: `production`. O seed exige `development`. |
 | `SECRET_KEY` | Chave de assinatura dos JWTs; defina uma chave aleatória e privada. |
 | `ALGORITHM` | Algoritmo JWT; padrão `HS256`. |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Validade do token em minutos; padrão `30`. |
@@ -398,7 +399,7 @@ A variável definida com `$env:DATABASE_URL` permanece ativa somente na sessão 
 Na última execução completa:
 
 ```text
-266 passed in 15.08s
+267 passed in 20.42s
 ```
 
 Todos os 266 testes passaram, sem falhas e sem warnings.
@@ -440,7 +441,7 @@ Com os serviços iniciados e as migrations aplicadas, execute na raiz do projeto
 docker compose exec api python -m scripts.seed
 ```
 
-O script verifica o nome do banco conectado e permite execução exclusivamente em `sala_livre_db`. Em qualquer outro banco, a execução é interrompida.
+Antes de acessar o banco, o script verifica se `APP_ENV` está configurado como `development`. Em seguida, verifica se o banco conectado é exatamente `sala_livre_db`. Se qualquer uma dessas condições não for atendida, a execução é interrompida.
 
 Se houver usuários demonstrativos que ainda não existem, será solicitada uma senha e sua confirmação. A senha é digitada de forma oculta e armazenada somente como hash Argon2id.
 
@@ -486,7 +487,7 @@ Não foram implementados:
 - Notificações.
 - Interface frontend.
 
-Também não há configuração de CI, deploy, seed, rate limiting ou cache confirmada no repositório.
+Também não há configuração de CI, deploy, rate limiting ou cache confirmada no repositório.
 
 Com mais tempo, melhorias possíveis incluem:
 
